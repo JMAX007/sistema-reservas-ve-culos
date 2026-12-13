@@ -2,7 +2,7 @@ package br.edu.ifpe.reservas.app;
 
 import br.edu.ifpe.reservas.excecao.ConflitoDeHorarioException;
 import br.edu.ifpe.reservas.excecao.RegraDeReservaException;
-import br.edu.ifpe.reservas.modelo.carro;
+import br.edu.ifpe.reservas.modelo.Carro;
 import br.edu.ifpe.reservas.modelo.Onibus;
 import br.edu.ifpe.reservas.modelo.Reserva;
 import br.edu.ifpe.reservas.modelo.ResumoOcupacao;
@@ -13,7 +13,7 @@ import br.edu.ifpe.reservas.servico.GerenciadorReservas;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public class app {
+public class App {
 
     private static final Scanner teclado = new Scanner(System.in);
     private static final GerenciadorReservas gerenciador = new GerenciadorReservas();
@@ -45,7 +45,7 @@ public class app {
     // Veículos de exemplo para a demonstração
     private static void carregarExemplos() {
         try {
-            gerenciador.cadastrarVeiculo(new carro("CAR01", "Fiat Argo", 4));
+            gerenciador.cadastrarVeiculo(new Carro("CAR01", "Fiat Argo", 4));
             gerenciador.cadastrarVeiculo(new Van("VAN01", "Sprinter", 15));
             gerenciador.cadastrarVeiculo(new Onibus("ONI01", "Marcopolo", 42));
         } catch (RegraDeReservaException e) {
@@ -75,7 +75,7 @@ public class app {
         try {
             int capacidade = Integer.parseInt(ler("Capacidade: ").strip());
             Veiculo veiculo = switch (tipo) {
-                case 1 -> new carro(codigo, nome, capacidade);
+                case 1 -> new Carro(codigo, nome, capacidade);
                 case 2 -> new Van(codigo, nome, capacidade);
                 case 3 -> new Onibus(codigo, nome, capacidade);
                 default -> null;

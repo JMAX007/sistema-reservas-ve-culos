@@ -1,8 +1,8 @@
 package br.edu.ifpe.reservas.modelo;
 
-public class carro extends Veiculo {
+public class Carro extends Veiculo {
 
-    public carro(String codigo, String nome, int capacidade) {
+    public Carro(String codigo, String nome, int capacidade) {
         super(codigo, nome, capacidade);
     }
 
