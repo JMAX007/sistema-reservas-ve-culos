@@ -7,67 +7,151 @@ import br.edu.ifpe.reservas.modelo.Onibus;
 import br.edu.ifpe.reservas.modelo.Reserva;
 import br.edu.ifpe.reservas.modelo.ResumoOcupacao;
 import br.edu.ifpe.reservas.modelo.Van;
+import br.edu.ifpe.reservas.modelo.Veiculo;
 import br.edu.ifpe.reservas.servico.GerenciadorReservas;
 
-public class App {
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class app {
+
+    private static final Scanner teclado = new Scanner(System.in);
+    private static final GerenciadorReservas gerenciador = new GerenciadorReservas();
 
     public static void main(String[] args) {
-        GerenciadorReservas g = new GerenciadorReservas();
+        carregarExemplos();
+        int opcao;
+        do {
+            System.out.format("%nVeículos: %d | Reservas: %d%n",
+                gerenciador.totalVeiculos(), gerenciador.totalReservas());
+            System.out.println("1. Cadastrar veículo   2. Listar veículos   3. Reservar");
+            System.out.println("4. Cancelar reserva    5. Agenda do dia     6. Consultas");
+            System.out.println("0. Sair");
+            opcao = lerOpcao();
 
+            switch (opcao) {
+                case 1 -> cadastrarVeiculo();
+                case 2 -> listarVeiculos();
+                case 3 -> reservar();
+                case 4 -> cancelar();
+                case 5 -> agendaDoDia();
+                case 6 -> consultas();
+                case 0 -> System.out.println("Encerrando. Até logo!");
+                default -> System.out.println("Opção inválida.");
+            }
+        } while (opcao != 0);
+    }
+
+    // Veículos de exemplo para a demonstração
+    private static void carregarExemplos() {
         try {
-            g.cadastrarVeiculo(new carro("CAR01", "Fiat Argo", 4));
-            g.cadastrarVeiculo(new Van("VAN01", "Sprinter", 15));
-            g.cadastrarVeiculo(new Onibus("ONI01", "Marcopolo", 42));
-            g.cadastrarVeiculo(new carro("CAR01", "Outro carro", 4)); // código repetido
+            gerenciador.cadastrarVeiculo(new carro("CAR01", "Fiat Argo", 4));
+            gerenciador.cadastrarVeiculo(new Van("VAN01", "Sprinter", 15));
+            gerenciador.cadastrarVeiculo(new Onibus("ONI01", "Marcopolo", 42));
         } catch (RegraDeReservaException e) {
-            System.out.println("Cadastro: " + e.getMessage());
-        }
-
-        System.out.println("--- Tentativas de reserva ---");
-        tentar(g, "CAR01", "Profa. Ana", "12/11/2026", "14:00", "16:00", "Visita técnica"); // ok
-        tentar(g, "CAR01", "Prof. Carlos", "12/11/2026", "15:00", "17:00", "Prova");        // conflito
-        tentar(g, "CAR01", "Prof. Carlos", "12/11/2026", "16:00", "17:00", "Reunião");      // ok (encosta)
-        tentar(g, "CAR01", "Prof. Carlos", "13/11/2026", "08:00", "13:00", "Viagem");       // duração
-        tentar(g, "CAR01", "Prof. Carlos", "13/11/2026", "17:00", "19:00", "Entrega");      // fora do horário
-        tentar(g, "CAR01", "Prof. Carlos", "31/13/2026", "10:00", "11:00", "Teste");        // data inválida
-        tentar(g, "CAR01", "Prof. Carlos", "13/11/2026", "abc", "11:00", "Teste");          // hora inválida
-        tentar(g, "XXX99", "Prof. Carlos", "13/11/2026", "10:00", "11:00", "Teste");        // veículo inexistente
-        tentar(g, "VAN01", "Profa. Ana", "12/11/2026", "08:00", "12:00", "Excursão");       // ok
-
-        try {
-            System.out.println("--- Agenda de 12/11/2026 ---");
-            for (Reserva r : g.agenda("12/11/2026")) {
-                System.out.println("  " + r);
-            }
-            System.out.println("--- Agenda de 12/11/2026 só do CAR01 ---");
-            for (Reserva r : g.agenda("12/11/2026", "CAR01")) {
-                System.out.println("  " + r);
-            }
-
-            System.out.println("--- Horas por veículo ---");
-            for (ResumoOcupacao r : g.resumoOcupacao()) {
-                System.out.format("  %s %-10s %.1f h%n", r.codigo(), r.nome(), r.horas());
-            }
-            System.out.println("Solicitantes distintos: " + g.solicitantesDistintos().size());
-
-            System.out.println("--- Cancelar #1 e reservar de novo (RN7) ---");
-            System.out.println("Cancelada: " + g.cancelar(1));
-            tentar(g, "CAR01", "Prof. Carlos", "14/11/2026", "09:00", "10:00", "Reserva nova");
-            g.cancelar(99); // não existe
-        } catch (RegraDeReservaException e) {
-            System.out.println("Erro: " + e.getMessage());
+            System.out.println("Erro ao carregar exemplos: " + e.getMessage());
         }
     }
 
-    private static void tentar(GerenciadorReservas g, String codigo, String solicitante,
-                               String data, String inicio, String fim, String finalidade) {
+    private static int lerOpcao() {
+        System.out.print("Opção: ");
         try {
-            Reserva r = g.reservar(codigo, solicitante, data, inicio, fim, finalidade);
-            System.out.println("Confirmada: " + r);
+            return Integer.parseInt(teclado.nextLine().strip());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static String ler(String rotulo) {
+        System.out.print(rotulo);
+        return teclado.nextLine();
+    }
+
+    private static void cadastrarVeiculo() {
+        System.out.println("Tipo: 1. Carro  2. Van  3. Onibus");
+        int tipo = lerOpcao();
+        String codigo = ler("Código: ");
+        String nome = ler("Nome: ");
+        try {
+            int capacidade = Integer.parseInt(ler("Capacidade: ").strip());
+            Veiculo veiculo = switch (tipo) {
+                case 1 -> new carro(codigo, nome, capacidade);
+                case 2 -> new Van(codigo, nome, capacidade);
+                case 3 -> new Onibus(codigo, nome, capacidade);
+                default -> null;
+            };
+            if (veiculo == null) {
+                System.out.println("Tipo inválido.");
+                return;
+            }
+            gerenciador.cadastrarVeiculo(veiculo);
+            System.out.println("Veículo cadastrado: " + veiculo);
+        } catch (NumberFormatException e) {
+            System.out.println("Não foi possível: a capacidade deve ser um número inteiro.");
+        } catch (IllegalArgumentException | RegraDeReservaException e) {
+            System.out.println("Não foi possível: " + e.getMessage());
+        }
+    }
+
+    private static void listarVeiculos() {
+        for (Veiculo v : gerenciador.listarVeiculos()) {
+            System.out.println("  " + v);
+        }
+    }
+
+    private static void reservar() {
+        String codigo = ler("Veículo (código): ");
+        String solicitante = ler("Solicitante: ");
+        String data = ler("Data (dd/MM/yyyy): ");
+        String inicio = ler("Início (HH:mm): ");
+        String fim = ler("Fim (HH:mm): ");
+        String finalidade = ler("Finalidade: ");
+        try {
+            Reserva r = gerenciador.reservar(codigo, solicitante, data, inicio, fim, finalidade);
+            System.out.println("Reserva confirmada: " + r);
+        } catch (ConflitoDeHorarioException e) {
+            System.out.println("Não foi possível: " + e.getMessage());
         } catch (RegraDeReservaException e) {
             System.out.println("Não foi possível: " + e.getMessage());
-        } catch (ConflitoDeHorarioException e) {
-            System.out.println("Conflito: " + e.getMessage());
         }
+    }
+
+    private static void cancelar() {
+        try {
+            int numero = Integer.parseInt(ler("Número da reserva: ").strip());
+            Reserva r = gerenciador.cancelar(numero);
+            System.out.println("Reserva cancelada: " + r);
+        } catch (NumberFormatException e) {
+            System.out.println("Não foi possível: informe um número inteiro.");
+        } catch (RegraDeReservaException e) {
+            System.out.println("Não foi possível: " + e.getMessage());
+        }
+    }
+
+    private static void agendaDoDia() {
+        String data = ler("Data (dd/MM/yyyy): ");
+        String codigo = ler("Veículo (Enter para todos): ").strip();
+        try {
+            // Usa a sobrecarga conforme o que foi digitado
+            ArrayList<Reserva> lista = codigo.isEmpty()
+                ? gerenciador.agenda(data)
+                : gerenciador.agenda(data, codigo);
+            if (lista.isEmpty()) {
+                System.out.println("Nenhuma reserva nesse dia.");
+            }
+            for (Reserva r : lista) {
+                System.out.println("  " + r);
+            }
+        } catch (RegraDeReservaException e) {
+            System.out.println("Não foi possível: " + e.getMessage());
+        }
+    }
+
+    private static void consultas() {
+        System.out.println("Horas reservadas por veículo:");
+        for (ResumoOcupacao r : gerenciador.resumoOcupacao()) {
+            System.out.format("  %s %-12s %.1f h%n", r.codigo(), r.nome(), r.horas());
+        }
+        System.out.println("Solicitantes distintos: " + gerenciador.solicitantesDistintos().size());
     }
 }

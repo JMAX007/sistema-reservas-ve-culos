@@ -90,4 +90,3 @@ Se os acentos saírem errados no terminal do Windows, rode `chcp 65001` antes.
 - **DeepSeek e ChatGPT:** elaboração de prompts, explicações de conceitos e tudo o que
   não envolveu código.
 
-A dupla estudou o código gerado, testou o programa e consegue explicá-lo.
